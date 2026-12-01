@@ -25,10 +25,12 @@ public class GameController {
     private Stage stage;
     private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
+    private final DifficultyProgression difficultyProgression;
 
     private KeyCode currentDirection = KeyCode.LEFT;
     private KeyCode previousDirection = KeyCode.LEFT;
     private boolean keyPressed = false;
+    private double coinSpeedBonus = 0;
 
     private int legacyScoreMultiplier = 2;
 
@@ -37,16 +39,17 @@ public class GameController {
         System.out.println("Bonus score: " + bonus);
     }
 
-    public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage) {
+    public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage,
+                          DifficultyProgression difficultyProgression) {
         this.snek = snek;
         this.coin = coin;
         this.gameView = gameView;
         this.game = game;
         this.stage = stage;
-
         this.obstacle = obstacle;
+        this.difficultyProgression = difficultyProgression;
         animation.setCycleCount(Animation.INDEFINITE);
-        animation.setRate(game.getSpeed());
+        updateAnimationRate();
     }
 
     private final Timeline animation = new Timeline(new KeyFrame(Duration.seconds(1), event -> {
@@ -65,8 +68,9 @@ public class GameController {
             }
 
             if (!snek.getDead() && snek.ateCoin(coin)) {
-                powerCoin();
                 game.incScore();
+                powerCoin();
+                applyAdaptiveDifficulty();
                 if (game.gameWon()) {
                     gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
                     return;
@@ -154,7 +158,8 @@ public class GameController {
 
         int unusedObstacleCount = new Random().nextInt(game.getWidth() * game.getHeight() / 20) + 3;
 
-        animation.setRate(game.getSpeed());
+        coinSpeedBonus = 0;
+        updateAnimationRate();
         currentDirection = KeyCode.LEFT;
         previousDirection = KeyCode.LEFT;
         keyPressed = false;
@@ -164,24 +169,43 @@ public class GameController {
         gameView.gameWon();
         gameView.gameOver(snek);
         gameView.updateScoreLabel();
+        gameView.updateDifficultyLabel(difficultyProgression.levelForScore(game.getScore()),
+                difficultyProgression.nextLevelScore(game.getScore()));
 
         gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
     }
 
     private void powerCoin() {
-        animation.setRate(game.getSpeed());
+        coinSpeedBonus = 0;
         snek.ignoreBorders(false);
         if (coin.getClass().equals(RainbowCoin.class)) {
             RainbowCoin tempCoin = (RainbowCoin) coin;
-            animation.setRate(game.getSpeed() + tempCoin.getSpeedBonus());
+            coinSpeedBonus = tempCoin.getSpeedBonus();
         } else if (coin.getClass().equals(SilverCoin.class)){
             Random rnd = new Random();
-            obstacle.newObstacles(snek, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) +3);
-            game.decMaxScore(obstacle.getObstacles().size());
+            int added = obstacle.addObstacles(snek, coin, rnd.nextInt(game.getWidth() * game.getHeight()/ 20) + 3, rnd);
+            game.decMaxScore(added);
         } else if (coin.getClass().equals(BlueCoin.class)) {
             snek.ignoreBorders(true);
         }
         game.addPoints(coin.getPoints());
+    }
+
+    private void applyAdaptiveDifficulty() {
+        int score = game.getScore();
+        int targetObstacles = difficultyProgression.targetObstacleCount(score);
+        int missingObstacles = targetObstacles - obstacle.getObstacles().size();
+        if (missingObstacles > 0) {
+            int added = obstacle.addObstacles(snek, coin, missingObstacles, new Random());
+            game.decMaxScore(added);
+        }
+        updateAnimationRate();
+        gameView.updateDifficultyLabel(difficultyProgression.levelForScore(score),
+                difficultyProgression.nextLevelScore(score));
+    }
+
+    private void updateAnimationRate() {
+        animation.setRate(difficultyProgression.speedForScore(game.getSpeed(), game.getScore()) + coinSpeedBonus);
     }
 
     private void newCoin() {

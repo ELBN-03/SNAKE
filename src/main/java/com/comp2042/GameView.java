@@ -23,6 +23,7 @@ public class GameView {
     public Label gameOverLabel;
     public Label gameWonLabel;
     public Label scoreLabel;
+    public Label difficultyLabel;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -71,6 +72,12 @@ public class GameView {
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
         scoreLabel.setVisible(true);
+
+        difficultyLabel = new Label("Level: 1");
+        difficultyLabel.setId("difficultyLabel");
+        difficultyLabel.getStylesheets().add(css);
+        difficultyLabel.setFont(new Font("Arial", 16));
+        difficultyLabel.setVisible(true);
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
@@ -234,6 +241,11 @@ public class GameView {
 
     public void updateScoreLabel() {
         scoreLabel.setText("Score: " + game.getScorePoints());
+    }
+
+    public void updateDifficultyLabel(int level, int nextLevelScore) {
+        String nextLevel = nextLevelScore < 0 ? "MAX" : String.valueOf(nextLevelScore);
+        difficultyLabel.setText("Level: " + level + "  Next: " + nextLevel);
     }
 
 }
