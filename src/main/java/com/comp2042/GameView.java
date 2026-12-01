@@ -4,12 +4,15 @@ import javafx.scene.Scene;
 import javafx.scene.SnapshotParameters;
 import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
+import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.input.KeyCode;
 import javafx.scene.paint.Color;
 import javafx.scene.text.Font;
+import javafx.scene.layout.VBox;
+import javafx.geometry.Pos;
 import javafx.stage.Screen;
 import javafx.stage.Stage;
 
@@ -24,6 +27,8 @@ public class GameView {
     public Label gameWonLabel;
     public Label scoreLabel;
     public Label difficultyLabel;
+    public VBox pauseMenu;
+    public VBox gameOverMenu;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
 
@@ -78,6 +83,9 @@ public class GameView {
         difficultyLabel.getStylesheets().add(css);
         difficultyLabel.setFont(new Font("Arial", 16));
         difficultyLabel.setVisible(true);
+
+        pauseMenu = createSessionMenu("PAUSED", "Resume", "Restart", "Main Menu");
+        gameOverMenu = createSessionMenu("GAME OVER", "Restart", "Main Menu");
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
@@ -223,8 +231,10 @@ public class GameView {
         if (snek.getDead() && !gameOverVis) {
             gameOverVis = true;
             gameOverLabel.setVisible(true);
+            gameOverMenu.setVisible(true);
         } else if (!snek.getDead() && gameOverVis) {
             gameOverLabel.setVisible(false);
+            gameOverMenu.setVisible(false);
             gameOverVis = false;
         }
     }
@@ -246,6 +256,39 @@ public class GameView {
     public void updateDifficultyLabel(int level, int nextLevelScore) {
         String nextLevel = nextLevelScore < 0 ? "MAX" : String.valueOf(nextLevelScore);
         difficultyLabel.setText("Level: " + level + "  Next: " + nextLevel);
+    }
+
+    public void bindSessionActions(Runnable resume, Runnable restart, Runnable returnToMenu) {
+        ((Button) pauseMenu.getChildren().get(1)).setOnAction(event -> resume.run());
+        ((Button) pauseMenu.getChildren().get(2)).setOnAction(event -> restart.run());
+        ((Button) pauseMenu.getChildren().get(3)).setOnAction(event -> returnToMenu.run());
+        ((Button) gameOverMenu.getChildren().get(1)).setOnAction(event -> restart.run());
+        ((Button) gameOverMenu.getChildren().get(2)).setOnAction(event -> returnToMenu.run());
+    }
+
+    public void showPauseMenu() {
+        pauseMenu.setVisible(true);
+    }
+
+    public void hidePauseMenu() {
+        pauseMenu.setVisible(false);
+    }
+
+    private VBox createSessionMenu(String title, String... actions) {
+        VBox menu = new VBox(10);
+        menu.setAlignment(Pos.CENTER);
+        menu.setMaxWidth(220);
+        menu.setStyle("-fx-background-color: rgba(0, 0, 0, 0.78); -fx-padding: 24;");
+        Label titleLabel = new Label(title);
+        titleLabel.setStyle("-fx-text-fill: white; -fx-font-size: 24; -fx-font-weight: bold;");
+        menu.getChildren().add(titleLabel);
+        for (String action : actions) {
+            Button button = new Button(action);
+            button.setMinWidth(170);
+            menu.getChildren().add(button);
+        }
+        menu.setVisible(false);
+        return menu;
     }
 
 }
