@@ -38,12 +38,13 @@ class GameConfigTest {
 
     @Test
     void retainsAdaptiveDifficultySettings() {
-        GameConfig config = new GameConfig(20, 20, true, 'N', 4, 5, 1.5, 3);
+        GameConfig config = new GameConfig(20, 20, true, 'N', 4, 5, 1.5, 3, false);
 
         assertEquals(4, config.getScorePerLevel());
         assertEquals(5, config.getMaxLevel());
         assertEquals(1.5, config.getSpeedIncrement());
         assertEquals(3, config.getObstaclesPerLevel());
+        assertFalse(config.isBordersEnabled());
     }
 
     @Test
