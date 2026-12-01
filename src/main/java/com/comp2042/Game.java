@@ -15,16 +15,23 @@ public class Game {
     private boolean noBorder;
 
     public Game(int x, int y, boolean powerUp, char difficulty) {
+        this(x, y, powerUp, difficulty, difficulty == 'E');
+    }
+
+    public Game(GameConfig config) {
+        this(config.getGridWidth(), config.getGridHeight(), config.isPowerUpsEnabled(),
+                config.getDifficulty(), !config.isBordersEnabled());
+    }
+
+    private Game(int x, int y, boolean powerUp, char difficulty, boolean noBorder) {
         if (difficulty == 'E') {
             speed = 8.5;
-            noBorder = true;
         } else if (difficulty == 'N') {
             speed = 8.5;
-            noBorder = false;
         } else if (difficulty == 'H') {
             speed = 13;
-            noBorder = false;
         }
+        this.noBorder = noBorder;
         this.powerUp = powerUp;
         width = x;
         height = y;

@@ -87,6 +87,9 @@ public class GameController {
             gameView.gameWon();
             gameView.gameOver(snek);
             gameView.updateScoreLabel();
+            if (snek.getDead()) {
+                stopForGameOver();
+            }
         }
     }));
 
@@ -101,11 +104,11 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.P)) {
-            animation.stop();
+            togglePause();
         }
 
         if (event.getCode().equals(KeyCode.TAB)) {
-            reset();
+            restartGame();
             gameView.scoreLabel.setText("Score: " + game.getScorePoints());
         }
 
@@ -124,9 +127,7 @@ public class GameController {
         }
 
         if (event.getCode().equals(KeyCode.ESCAPE)) {
-            MainMenuController mainMenuController = new MainMenuController();
-            mainMenuController.getViewManager().getPrimaryStage().show();
-            mainMenuController.getViewManager().getGameStage().close();
+            pauseGame();
         }
     }
 
@@ -148,7 +149,7 @@ public class GameController {
         };
     }
 
-    private void reset() {
+    public void restartGame() {
 
         animation.jumpTo(Duration.ZERO);
         animation.stop();
@@ -168,11 +169,45 @@ public class GameController {
 
         gameView.gameWon();
         gameView.gameOver(snek);
+        gameView.hidePauseMenu();
         gameView.updateScoreLabel();
         gameView.updateDifficultyLabel(difficultyProgression.levelForScore(game.getScore()),
                 difficultyProgression.nextLevelScore(game.getScore()));
 
         gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
+    }
+
+    public void pauseGame() {
+        if (!snek.getDead()) {
+            animation.pause();
+            gameView.showPauseMenu();
+        }
+    }
+
+    public void resumeGame() {
+        if (!snek.getDead()) {
+            gameView.hidePauseMenu();
+            animation.play();
+        }
+    }
+
+    public void returnToMainMenu() {
+        animation.stop();
+        ViewManager viewManager = Main.getViewManager();
+        viewManager.getGameStage().close();
+        viewManager.getPrimaryStage().show();
+    }
+
+    private void togglePause() {
+        if (gameView.pauseMenu.isVisible()) {
+            resumeGame();
+        } else {
+            pauseGame();
+        }
+    }
+
+    private void stopForGameOver() {
+        animation.stop();
     }
 
     private void powerCoin() {

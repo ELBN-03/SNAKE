@@ -7,6 +7,7 @@ public final class GameConfig {
     private static final int DEFAULT_GRID_WIDTH = 20;
     private static final int DEFAULT_GRID_HEIGHT = 20;
     private static final boolean DEFAULT_POWER_UPS_ENABLED = true;
+    private static final boolean DEFAULT_BORDERS_ENABLED = true;
     private static final char DEFAULT_DIFFICULTY = 'N';
     private static final int DEFAULT_SCORE_PER_LEVEL = 5;
     private static final int DEFAULT_MAX_LEVEL = 4;
@@ -16,6 +17,7 @@ public final class GameConfig {
     private final int gridWidth;
     private final int gridHeight;
     private final boolean powerUpsEnabled;
+    private final boolean bordersEnabled;
     private final char difficulty;
     private final int scorePerLevel;
     private final int maxLevel;
@@ -25,11 +27,18 @@ public final class GameConfig {
     public GameConfig(int gridWidth, int gridHeight, boolean powerUpsEnabled, char difficulty) {
         this(gridWidth, gridHeight, powerUpsEnabled, difficulty,
                 DEFAULT_SCORE_PER_LEVEL, DEFAULT_MAX_LEVEL,
-                DEFAULT_SPEED_INCREMENT, DEFAULT_OBSTACLES_PER_LEVEL);
+                DEFAULT_SPEED_INCREMENT, DEFAULT_OBSTACLES_PER_LEVEL, DEFAULT_BORDERS_ENABLED);
     }
 
     public GameConfig(int gridWidth, int gridHeight, boolean powerUpsEnabled, char difficulty,
                       int scorePerLevel, int maxLevel, double speedIncrement, int obstaclesPerLevel) {
+        this(gridWidth, gridHeight, powerUpsEnabled, difficulty, scorePerLevel, maxLevel,
+                speedIncrement, obstaclesPerLevel, DEFAULT_BORDERS_ENABLED);
+    }
+
+    public GameConfig(int gridWidth, int gridHeight, boolean powerUpsEnabled, char difficulty,
+                      int scorePerLevel, int maxLevel, double speedIncrement, int obstaclesPerLevel,
+                      boolean bordersEnabled) {
         if (gridWidth < 2 || gridHeight < 2) {
             throw new IllegalArgumentException("The game grid must be at least 2 by 2.");
         }
@@ -43,6 +52,7 @@ public final class GameConfig {
         this.gridWidth = gridWidth;
         this.gridHeight = gridHeight;
         this.powerUpsEnabled = powerUpsEnabled;
+        this.bordersEnabled = bordersEnabled;
         this.difficulty = difficulty;
         this.scorePerLevel = scorePerLevel;
         this.maxLevel = maxLevel;
@@ -59,7 +69,8 @@ public final class GameConfig {
                 DEFAULT_SCORE_PER_LEVEL,
                 DEFAULT_MAX_LEVEL,
                 DEFAULT_SPEED_INCREMENT,
-                DEFAULT_OBSTACLES_PER_LEVEL
+                DEFAULT_OBSTACLES_PER_LEVEL,
+                DEFAULT_BORDERS_ENABLED
         );
     }
 
@@ -73,6 +84,10 @@ public final class GameConfig {
 
     public boolean isPowerUpsEnabled() {
         return powerUpsEnabled;
+    }
+
+    public boolean isBordersEnabled() {
+        return bordersEnabled;
     }
 
     public char getDifficulty() {
