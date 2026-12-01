@@ -35,4 +35,22 @@ class GameConfigTest {
         assertThrows(IllegalArgumentException.class, () -> new GameConfig(20, 1, true, 'N'));
         assertThrows(IllegalArgumentException.class, () -> new GameConfig(20, 20, true, 'X'));
     }
+
+    @Test
+    void retainsAdaptiveDifficultySettings() {
+        GameConfig config = new GameConfig(20, 20, true, 'N', 4, 5, 1.5, 3);
+
+        assertEquals(4, config.getScorePerLevel());
+        assertEquals(5, config.getMaxLevel());
+        assertEquals(1.5, config.getSpeedIncrement());
+        assertEquals(3, config.getObstaclesPerLevel());
+    }
+
+    @Test
+    void rejectsInvalidAdaptiveDifficultySettings() {
+        assertThrows(IllegalArgumentException.class, () -> new GameConfig(20, 20, true, 'N', 0, 4, 1, 2));
+        assertThrows(IllegalArgumentException.class, () -> new GameConfig(20, 20, true, 'N', 5, 0, 1, 2));
+        assertThrows(IllegalArgumentException.class, () -> new GameConfig(20, 20, true, 'N', 5, 4, -1, 2));
+        assertThrows(IllegalArgumentException.class, () -> new GameConfig(20, 20, true, 'N', 5, 4, 1, -1));
+    }
 }
