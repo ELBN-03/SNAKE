@@ -25,6 +25,13 @@ class GameControllerTest {
     }
 
     @Test
+    void doesNotAcceptAnOppositeKeyAsTheFirstMovementInput() {
+        assertFalse(GameController.isAcceptedDirectionInput(KeyCode.LEFT, KeyCode.RIGHT, false));
+        assertTrue(GameController.isAcceptedDirectionInput(KeyCode.LEFT, KeyCode.LEFT, false));
+        assertFalse(GameController.isAcceptedDirectionInput(KeyCode.LEFT, KeyCode.UP, true));
+    }
+
+    @Test
     void mapsEachPowerUpRollToTheExpectedCoinKind() {
         assertEquals(GameController.CoinKind.GOLD, GameController.coinKindForRoll(1, true));
         assertEquals(GameController.CoinKind.RAINBOW, GameController.coinKindForRoll(2, true));
