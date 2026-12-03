@@ -42,8 +42,9 @@ public class MainMenuController {
         Coin coin = new Coin(game.getWidth(), game.getHeight(), snek, obstacle);
 
         GameView gameView = new GameView(game);
+        DifficultyProgression progression = new DifficultyProgression(gameConfig);
         GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage,
-                new DifficultyProgression(gameConfig), gameConfig.getControlScheme(), recordStore, recordStore.load());
+                progression, gameConfig.getControlScheme(), recordStore, recordStore.load());
 
         StackPane gamePane = new StackPane();
         BorderPane gameRoot = new BorderPane();
@@ -54,6 +55,8 @@ public class MainMenuController {
         gameScene.setOnKeyPressed(controller::handle);
 
         gameView.makeScene(gameScene, snek, coin);
+        gameView.updateDifficultyLabel(progression.levelForScore(game.getScore()),
+                progression.nextLevelScore(game.getScore()));
         gameView.updateRecords(recordStore.load());
         gameView.bindSessionActions(controller::resumeGame, controller::restartGame, controller::returnToMainMenu);
         VBox statusBar = new VBox(14, gameView.scoreLabel, gameView.difficultyLabel, gameView.nextLevelLabel,
