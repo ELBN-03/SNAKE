@@ -11,7 +11,9 @@ import javafx.scene.control.ComboBox;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.layout.GridPane;
+import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.application.Platform;
 import javafx.stage.Stage;
 
@@ -19,6 +21,7 @@ import javafx.stage.Stage;
 public class MainMenuController {
     private Scene gameScene;
     private GameConfig selectedGameConfig = GameConfig.defaultConfig();
+    private final PreferencesRecordStore recordStore = new PreferencesRecordStore();
 
     private ViewManager viewManager = Main.getViewManager();
 
@@ -40,22 +43,29 @@ public class MainMenuController {
 
         GameView gameView = new GameView(game);
         GameController controller = new GameController(snek, coin, game, gameView, obstacle, gameStage,
-                new DifficultyProgression(gameConfig));
+                new DifficultyProgression(gameConfig), gameConfig.getControlScheme(), recordStore, recordStore.load());
 
         StackPane gamePane = new StackPane();
-        gameScene = new Scene(gamePane, game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
+        BorderPane gameRoot = new BorderPane();
+        double boardWidth = game.getWidth() * game.getMultiplier();
+        double boardHeight = game.getHeight() * game.getMultiplier();
+        gameScene = new Scene(gameRoot, boardWidth + 180, boardHeight);
 
         gameScene.setOnKeyPressed(controller::handle);
 
         gameView.makeScene(gameScene, snek, coin);
+        gameView.updateRecords(recordStore.load());
         gameView.bindSessionActions(controller::resumeGame, controller::restartGame, controller::returnToMainMenu);
-        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameOverLabel, gameView.gameWonLabel,
-                gameView.scoreLabel, gameView.difficultyLabel, gameView.pauseMenu, gameView.gameOverMenu);
-        gamePane.setPadding(new Insets(20));
-        gamePane.setAlignment(gameView.gameOverLabel, Pos.TOP_CENTER);
+        VBox statusBar = new VBox(14, gameView.scoreLabel, gameView.difficultyLabel, gameView.recordsLabel);
+        statusBar.setAlignment(Pos.TOP_LEFT);
+        statusBar.setPadding(new Insets(24, 16, 24, 16));
+        statusBar.setPrefWidth(180);
+        statusBar.setStyle("-fx-background-color: #f4f4f4;");
+
+        gamePane.getChildren().addAll(gameView.gridCanvas, gameView.gameWonLabel, gameView.pauseMenu, gameView.gameOverMenu);
         gamePane.setAlignment(gameView.gameWonLabel, Pos.TOP_CENTER);
-        gamePane.setAlignment(gameView.scoreLabel, Pos.BOTTOM_CENTER);
-        gamePane.setAlignment(gameView.difficultyLabel, Pos.TOP_LEFT);
+        gameRoot.setCenter(gamePane);
+        gameRoot.setRight(statusBar);
     }
 
     public void handleSettings() {
@@ -75,12 +85,17 @@ public class MainMenuController {
         borders.getItems().addAll("Walls enabled", "Wrap around borders");
         borders.setValue(selectedGameConfig.isBordersEnabled() ? "Walls enabled" : "Wrap around borders");
 
+        ComboBox<ControlScheme> controls = new ComboBox<>();
+        controls.getItems().addAll(ControlScheme.values());
+        controls.setValue(selectedGameConfig.getControlScheme());
+
         GridPane fields = new GridPane();
         fields.setHgap(12);
         fields.setVgap(12);
         fields.addRow(0, new Label("Difficulty:"), difficulty);
         fields.addRow(1, new Label("Map size:"), mapSize);
         fields.addRow(2, new Label("Borders:"), borders);
+        fields.addRow(3, new Label("Controls:"), controls);
         settings.getDialogPane().setContent(fields);
 
         ButtonType restoreDefaults = new ButtonType("Restore Defaults", ButtonBar.ButtonData.OTHER);
@@ -92,6 +107,7 @@ public class MainMenuController {
             difficulty.setValue(difficultyName(defaults.getDifficulty()));
             mapSize.setValue(MapSize.STANDARD);
             borders.setValue("Walls enabled");
+            controls.setValue(ControlScheme.ARROW_KEYS);
             event.consume();
         });
 
@@ -99,7 +115,7 @@ public class MainMenuController {
                 mapSize.getValue().gridSize, mapSize.getValue().gridSize, selectedGameConfig.isPowerUpsEnabled(),
                 difficultyCode(difficulty.getValue()), selectedGameConfig.getScorePerLevel(),
                 selectedGameConfig.getMaxLevel(), selectedGameConfig.getSpeedIncrement(),
-                selectedGameConfig.getObstaclesPerLevel(), "Walls enabled".equals(borders.getValue())));
+                selectedGameConfig.getObstaclesPerLevel(), "Walls enabled".equals(borders.getValue()), controls.getValue()));
     }
 
     public void handleExit() {
