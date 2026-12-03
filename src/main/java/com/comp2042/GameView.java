@@ -28,7 +28,9 @@ public class GameView {
     public Label gameWonLabel;
     public Label scoreLabel;
     public Label difficultyLabel;
-    public Label recordsLabel;
+    public Label nextLevelLabel;
+    public Label bestScoreLabel;
+    public Label longestSnakeLabel;
     public VBox pauseMenu;
     public VBox gameOverMenu;
     private boolean gameOverVis = false;
@@ -89,12 +91,9 @@ public class GameView {
         difficultyLabel.setStyle(STATUS_LABEL_STYLE);
         difficultyLabel.setVisible(true);
 
-        recordsLabel = new Label();
-        recordsLabel.setId("recordsLabel");
-        recordsLabel.getStylesheets().add(css);
-        recordsLabel.setFont(new Font("Arial", 14));
-        recordsLabel.setStyle(STATUS_LABEL_STYLE);
-        recordsLabel.setVisible(true);
+        nextLevelLabel = createStatusLabel(css);
+        bestScoreLabel = createStatusLabel(css);
+        longestSnakeLabel = createStatusLabel(css);
 
         pauseMenu = createSessionMenu("PAUSED", "Resume", "Restart", "Main Menu");
         gameOverMenu = createSessionMenu("GAME OVER", "Restart", "Main Menu");
@@ -269,14 +268,14 @@ public class GameView {
     }
 
     public void updateDifficultyLabel(int level, int nextLevelScore) {
-        String nextLevel = nextLevelScore < 0 ? "MAX" : String.valueOf(nextLevelScore);
-        difficultyLabel.setText("Level: " + level + "  Next: " + nextLevel);
+        difficultyLabel.setText("Level: " + level);
+        nextLevelLabel.setText("Next: " + (nextLevelScore < 0 ? "MAX" : nextLevelScore));
     }
 
     public void updateRecords(GameRecords records) {
-        String summary = "Best: " + records.highScore() + "  Longest: " + records.longestSnakeLength();
-        recordsLabel.setText(summary);
-        gameOverRecordsLabel.setText(summary);
+        bestScoreLabel.setText("Best: " + records.highScore());
+        longestSnakeLabel.setText("Longest: " + records.longestSnakeLength());
+        gameOverRecordsLabel.setText("Best: " + records.highScore() + "\nLongest: " + records.longestSnakeLength());
     }
 
     public void bindSessionActions(Runnable resume, Runnable restart, Runnable returnToMenu) {
@@ -310,6 +309,15 @@ public class GameView {
         }
         menu.setVisible(false);
         return menu;
+    }
+
+    private Label createStatusLabel(String css) {
+        Label label = new Label();
+        label.getStylesheets().add(css);
+        label.setFont(new Font("Arial", 14));
+        label.setStyle(STATUS_LABEL_STYLE);
+        label.setVisible(true);
+        return label;
     }
 
 }

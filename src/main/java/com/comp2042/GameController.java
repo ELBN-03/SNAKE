@@ -103,12 +103,11 @@ public class GameController {
 
     public void handle(KeyEvent event) {
         KeyCode requestedDirection = controlScheme.directionFor(event.getCode());
-        if (requestedDirection != null) animation.play();
-
-        if (requestedDirection != null && valKey(requestedDirection) && !keyPressed) {
+        if (requestedDirection != null && isAcceptedDirectionInput(currentDirection, requestedDirection, keyPressed)) {
             previousDirection = currentDirection;
             currentDirection = requestedDirection;
             keyPressed = true;
+            animation.play();
             gameView.turnDir(snek, previousDirection, currentDirection);
         }
 
@@ -140,10 +139,6 @@ public class GameController {
         }
     }
 
-    private boolean valKey(KeyCode key) {
-        return isValidDirectionChange(currentDirection, key);
-    }
-
     static boolean isValidDirectionChange(KeyCode currentDirection, KeyCode candidateDirection) {
         if (!candidateDirection.isArrowKey()) {
             return false;
@@ -156,6 +151,10 @@ public class GameController {
             case DOWN -> currentDirection != KeyCode.UP;
             default -> false;
         };
+    }
+
+    static boolean isAcceptedDirectionInput(KeyCode currentDirection, KeyCode candidateDirection, boolean keyPressed) {
+        return !keyPressed && isValidDirectionChange(currentDirection, candidateDirection);
     }
 
     public void restartGame() {

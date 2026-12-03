@@ -56,7 +56,8 @@ public class MainMenuController {
         gameView.makeScene(gameScene, snek, coin);
         gameView.updateRecords(recordStore.load());
         gameView.bindSessionActions(controller::resumeGame, controller::restartGame, controller::returnToMainMenu);
-        VBox statusBar = new VBox(14, gameView.scoreLabel, gameView.difficultyLabel, gameView.recordsLabel);
+        VBox statusBar = new VBox(14, gameView.scoreLabel, gameView.difficultyLabel, gameView.nextLevelLabel,
+                gameView.bestScoreLabel, gameView.longestSnakeLabel);
         statusBar.setAlignment(Pos.TOP_LEFT);
         statusBar.setPadding(new Insets(24, 16, 24, 16));
         statusBar.setPrefWidth(180);
