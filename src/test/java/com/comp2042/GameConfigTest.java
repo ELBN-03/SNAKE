@@ -45,6 +45,7 @@ class GameConfigTest {
         assertEquals(1.5, config.getSpeedIncrement());
         assertEquals(3, config.getObstaclesPerLevel());
         assertFalse(config.isBordersEnabled());
+        assertEquals(ControlScheme.ARROW_KEYS, config.getControlScheme());
     }
 
     @Test

@@ -26,6 +26,9 @@ public class GameController {
     private String coinSoundPath = "resources/views/res/coinSound.wav";
     private Obstacle obstacle;
     private final DifficultyProgression difficultyProgression;
+    private final ControlScheme controlScheme;
+    private final PreferencesRecordStore recordStore;
+    private GameRecords records;
 
     private KeyCode currentDirection = KeyCode.LEFT;
     private KeyCode previousDirection = KeyCode.LEFT;
@@ -40,7 +43,8 @@ public class GameController {
     }
 
     public GameController(Snake snek, Coin coin, Game game, GameView gameView, Obstacle obstacle, Stage stage,
-                          DifficultyProgression difficultyProgression) {
+                          DifficultyProgression difficultyProgression, ControlScheme controlScheme,
+                          PreferencesRecordStore recordStore, GameRecords records) {
         this.snek = snek;
         this.coin = coin;
         this.gameView = gameView;
@@ -48,6 +52,9 @@ public class GameController {
         this.stage = stage;
         this.obstacle = obstacle;
         this.difficultyProgression = difficultyProgression;
+        this.controlScheme = controlScheme;
+        this.recordStore = recordStore;
+        this.records = records;
         animation.setCycleCount(Animation.INDEFINITE);
         updateAnimationRate();
     }
@@ -71,6 +78,7 @@ public class GameController {
                 game.incScore();
                 powerCoin();
                 applyAdaptiveDifficulty();
+                updateRecords();
                 if (game.gameWon()) {
                     gameView.drawGrid(coin, snek, obstacle, gameView.gc, false, 0);
                     return;
@@ -94,11 +102,12 @@ public class GameController {
     }));
 
     public void handle(KeyEvent event) {
-        if (event.getCode().isArrowKey()) animation.play();
+        KeyCode requestedDirection = controlScheme.directionFor(event.getCode());
+        if (requestedDirection != null) animation.play();
 
-        if (valKey(event.getCode()) && !keyPressed) {
+        if (requestedDirection != null && valKey(requestedDirection) && !keyPressed) {
             previousDirection = currentDirection;
-            currentDirection = event.getCode();
+            currentDirection = requestedDirection;
             keyPressed = true;
             gameView.turnDir(snek, previousDirection, currentDirection);
         }
@@ -241,6 +250,15 @@ public class GameController {
 
     private void updateAnimationRate() {
         animation.setRate(difficultyProgression.speedForScore(game.getSpeed(), game.getScore()) + coinSpeedBonus);
+    }
+
+    private void updateRecords() {
+        GameRecords updatedRecords = records.include(game.getScorePoints(), snek.getBody().size() + 1);
+        if (!updatedRecords.equals(records)) {
+            records = updatedRecords;
+            recordStore.save(records);
+        }
+        gameView.updateRecords(records);
     }
 
     private void newCoin() {

@@ -27,10 +27,12 @@ public class GameView {
     public Label gameWonLabel;
     public Label scoreLabel;
     public Label difficultyLabel;
+    public Label recordsLabel;
     public VBox pauseMenu;
     public VBox gameOverMenu;
     private boolean gameOverVis = false;
     private boolean gameWonVis = false;
+    private Label gameOverRecordsLabel;
 
     private Game game;
     private double initX;
@@ -55,9 +57,9 @@ public class GameView {
 
     public void makeScene(Scene scene, Snake snek, Coin coin) {
         Scene gameScene = scene;
-        gridCanvas = new Canvas(gameScene.getWidth(), gameScene.getHeight());
-        initX = scene.getWidth();
-        initY = scene.getHeight();
+        gridCanvas = new Canvas(game.getWidth() * game.getMultiplier(), game.getHeight() * game.getMultiplier());
+        initX = gridCanvas.getWidth();
+        initY = gridCanvas.getHeight();
         gc = gridCanvas.getGraphicsContext2D();
         drawGrid(coin, snek, gc);
 
@@ -76,16 +78,28 @@ public class GameView {
         scoreLabel.setId("scoreLabel");
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
+        scoreLabel.setStyle("-fx-font-family: Arial; -fx-font-size: 16;");
         scoreLabel.setVisible(true);
 
         difficultyLabel = new Label("Level: 1");
         difficultyLabel.setId("difficultyLabel");
         difficultyLabel.getStylesheets().add(css);
         difficultyLabel.setFont(new Font("Arial", 16));
+        difficultyLabel.setStyle("-fx-font-family: Arial; -fx-font-size: 16;");
         difficultyLabel.setVisible(true);
+
+        recordsLabel = new Label();
+        recordsLabel.setId("recordsLabel");
+        recordsLabel.getStylesheets().add(css);
+        recordsLabel.setFont(new Font("Arial", 14));
+        recordsLabel.setStyle("-fx-font-family: Arial; -fx-font-size: 16;");
+        recordsLabel.setVisible(true);
 
         pauseMenu = createSessionMenu("PAUSED", "Resume", "Restart", "Main Menu");
         gameOverMenu = createSessionMenu("GAME OVER", "Restart", "Main Menu");
+        gameOverRecordsLabel = new Label();
+        gameOverRecordsLabel.setStyle("-fx-text-fill: white; -fx-font-size: 14;");
+        gameOverMenu.getChildren().add(1, gameOverRecordsLabel);
     }
 
     public void scaleToFullscreen(boolean fullScreen, Stage primaryStage, Obstacle obstacle, Snake snek, Coin coin) {
@@ -258,12 +272,18 @@ public class GameView {
         difficultyLabel.setText("Level: " + level + "  Next: " + nextLevel);
     }
 
+    public void updateRecords(GameRecords records) {
+        String summary = "Best: " + records.highScore() + "  Longest: " + records.longestSnakeLength();
+        recordsLabel.setText(summary);
+        gameOverRecordsLabel.setText(summary);
+    }
+
     public void bindSessionActions(Runnable resume, Runnable restart, Runnable returnToMenu) {
         ((Button) pauseMenu.getChildren().get(1)).setOnAction(event -> resume.run());
         ((Button) pauseMenu.getChildren().get(2)).setOnAction(event -> restart.run());
         ((Button) pauseMenu.getChildren().get(3)).setOnAction(event -> returnToMenu.run());
-        ((Button) gameOverMenu.getChildren().get(1)).setOnAction(event -> restart.run());
-        ((Button) gameOverMenu.getChildren().get(2)).setOnAction(event -> returnToMenu.run());
+        ((Button) gameOverMenu.getChildren().get(2)).setOnAction(event -> restart.run());
+        ((Button) gameOverMenu.getChildren().get(3)).setOnAction(event -> returnToMenu.run());
     }
 
     public void showPauseMenu() {
