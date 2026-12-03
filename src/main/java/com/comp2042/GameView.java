@@ -19,6 +19,7 @@ import javafx.stage.Stage;
 import java.awt.*;
 
 public class GameView {
+    private static final String STATUS_LABEL_STYLE = "-fx-font-family: 'SF Pixelate'; -fx-font-size: 16; -fx-font-weight: bold;";
 
     public Canvas gridCanvas;
     public GraphicsContext gc;
@@ -78,21 +79,21 @@ public class GameView {
         scoreLabel.setId("scoreLabel");
         scoreLabel.getStylesheets().add(css);
         scoreLabel.setFont(new Font("Arial", 20));
-        scoreLabel.setStyle("-fx-font-family: Arial; -fx-font-size: 16;");
+        scoreLabel.setStyle(STATUS_LABEL_STYLE);
         scoreLabel.setVisible(true);
 
         difficultyLabel = new Label("Level: 1");
         difficultyLabel.setId("difficultyLabel");
         difficultyLabel.getStylesheets().add(css);
         difficultyLabel.setFont(new Font("Arial", 16));
-        difficultyLabel.setStyle("-fx-font-family: Arial; -fx-font-size: 16;");
+        difficultyLabel.setStyle(STATUS_LABEL_STYLE);
         difficultyLabel.setVisible(true);
 
         recordsLabel = new Label();
         recordsLabel.setId("recordsLabel");
         recordsLabel.getStylesheets().add(css);
         recordsLabel.setFont(new Font("Arial", 14));
-        recordsLabel.setStyle("-fx-font-family: Arial; -fx-font-size: 16;");
+        recordsLabel.setStyle(STATUS_LABEL_STYLE);
         recordsLabel.setVisible(true);
 
         pauseMenu = createSessionMenu("PAUSED", "Resume", "Restart", "Main Menu");
